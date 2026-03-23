@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>塔罗灵境 · 专属牌灵占卜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0c0b16 0%, #14121f 100%);
+            font-family: 'Inter', sans-serif;
+            color: #f0ebdf;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* 神秘背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 20% 40%, rgba(180, 130, 80, 0.08) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 70%, rgba(100, 70, 150, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .main-container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(15, 14, 28, 0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 3rem;
+            border: 1px solid rgba(210, 170, 100, 0.4);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(210, 170, 100, 0.15) inset;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 顶部神秘区域 */
+        .header {
+            text-align: center;
+            padding: 2.5rem 1.5rem 1.5rem;
+            background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 100%);
+        }
+
+        .header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #f3e0b0, #c49a6c, #e8c48a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            margin-top: 0.8rem;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            opacity: 0.75;
+        }
+
+        .tarot-symbol {
+            font-size: 2rem;
+            margin-top: 0.8rem;
+            word-spacing: 12px;
+            color: #dbba7a;
+        }
+
+        /* 进度指示器 */
+        .progress-area {
+            padding: 0 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(200, 170, 110, 0.3);
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: #e6bf77;
+            box-shadow: 0 0 8px #e6bf77;
+            transform: scale(1.2);
+        }
+
+        .step-dot.completed {
+            background: #c9a75b;
+        }
+
+        /* 问卷区域 */
+        .quiz-area {
+            padding: 0.5rem 2rem 2rem;
+        }
+
+        .question-slide {
+            background: rgba(25, 23, 45, 0.7);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid rgba(210, 170, 100, 0.25);
+            transition: all 0.3s;
+            animation: fadeSlide 0.4s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateX(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .question-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 3px solid #e6bf77;
+            padding-left: 1rem;
+        }
+
+        .question-title i {
+            color: #e6bf77;
+            font-size: 1.3rem;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .option-item {
+            background: rgba(35, 32, 55, 0.7);
+            border-radius: 2rem;
+            padding: 0.9rem 1.2rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: 1px solid rgba(210, 170, 100, 0.2);
+        }
+
+        .option-item:hover {
+            background: rgba(70, 60, 105, 0.8);
+            border-color: #dbba7a;
+            transform: translateX(5px);
+        }
+
+        .option-item.selected {
+            background: linear-gradient(95deg, #3a2f55, #2a2442);
+            border-color: #e6bf77;
+            box-shadow: 0 0 12px rgba(230, 191, 119, 0.2);
+        }
+
+        .option-marker {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(210, 170, 100, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #e6bf77;
+        }
+
+        .option-item.selected .option-marker {
+            background: #e6bf77;
+            color: #1f1b2e;
+        }
+
+        .option-text {
+            flex: 1;
+            font-weight: 400;
+            line-height: 1.3;
+        }
+
+        /* 导航按钮 */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(30, 28, 48, 0.9);
+            border: 1px solid rgba(210, 170, 100, 0.5);
+            padding: 0.8rem 1.5rem;
+            border-radius: 3rem;
+            font-family: inherit;
+            font-weight: 500;
+            color: #f0e4ce;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn-primary {
+            background: linear-gradient(105deg, #b47c44, #8b5a2e);
+            border: none;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn-primary:hover {
+            background: linear-gradient(105deg, #cd914f, #a46d39);
+            transform: scale(0.97);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 结果区域 */
+        .result-area {
+            padding: 1.5rem 2rem 2.5rem;
+            border-top: 1px solid rgba(210, 170, 100, 0.3);
+            background: radial-gradient(ellipse at top, rgba(30, 25, 55, 0.6), transparent);
+            animation: glowRise 0.6s ease-out;
+        }
+
+        @keyframes glowRise {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .spirit-card {
+            background: linear-gradient(145deg, #25213e, #1b182f);
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border: 1px solid #ddb56b;
+            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .spirit-icon {
+            font-size: 4.2rem;
+            width: 110px;
+            height: 110px;
+            background: #2e294b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.2rem;
+            border: 2px solid #e6bf77;
+            color: #f3da9b;
+            box-shadow: 0 0 20px rgba(230, 191, 119, 0.3);
+        }
+
+        .spirit-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #f2dfb2;
+            letter-spacing: 1px;
+        }
+
+        .spirit-desc {
+            margin: 1rem 0;
+            font-size: 1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .spirit-message {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 2rem;
+            padding: 0.8rem;
+            font-style: italic;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            border-left: 3px solid #e6bf77;
+        }
+
+        .reset-button {
+            background: transparent;
+            border: 1px solid #dbba7a;
+            padding: 0.7rem 1.6rem;
+            border-radius: 2.5rem;
+            color: #f2e2c6;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 1.8rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reset-button:hover {
+            background: rgba(210, 170, 100, 0.2);
+            border-color: #f3da9b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 1rem;
+            opacity: 0.4;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 1rem;
+            }
+            .quiz-area, .progress-area {
+                padding: 0 1rem;
+            }
+            .question-title {
+                font-size: 1.1rem;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="header">
+        <div class="tarot-symbol">
+            <i class="fas fa-star-and-crescent"></i> <i class="fas fa-hand-sparkles"></i> <i class="fas fa-crystal-ball"></i>
+        </div>
+        <h1>塔罗灵境</h1>
+        <p>三问 · 窥见你的命定牌灵</p>
+    </div>
+
+    <!-- 问卷部分 -->
+    <div id="quizPanel">
+        <div class="progress-area">
+            <div class="progress-steps" id="stepIndicators">
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+        </div>
+        <div class="quiz-area" id="questionsContainer">
+            <!-- 动态生成3个问题 -->
+        </div>
+        <div class="quiz-area" style="padding-top: 0;">
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" disabled><i class="fas fa-chevron-left"></i> 上一题</button>
+                <button class="nav-btn nav-btn-primary" id="nextBtn">下一题 <i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果部分 -->
+    <div id="resultPanel" class="result-area hidden">
+        <div class="spirit-card" id="spiritResultCard"></div>
+        <div style="text-align: center;">
+            <button class="reset-button" id="restartBtn"><i class="fas fa-sync-alt"></i> 重新占卜</button>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-gem"></i> 倾听内心 · 牌灵显现 <i class="fas fa-gem"></i>
+    </footer>
+</div>
+
+<script>
+    // ---------- 塔罗牌灵库 (8种风格，涵盖不同性格映射) ----------
+    const SPIRITS_LIB = [
+        {
+            id: 0,
+            name: "🔥 权杖之王 · 烈焰之灵",
+            shortDesc: "热情如火，无畏开拓。你拥有与生俱来的行动力与领袖气质，敢为天下先。",
+            message: "你内心的火焰永不熄灭，每当你迷茫时，点燃行动的火炬，前路自明。",
+            icon: "fas fa-fire",
+            // 性格权重偏好: [勇气/行动, 理性/秩序, 感性/共情, 智慧/内省]
+            weights: [0.85, 0.2, 0.3, 0.25]
+        },
+        {
+            id: 1,
+            name: "💰 星币守护者 · 丰饶之灵",
+            shortDesc: "稳重务实，善于创造价值。你懂得耕耘与收获的法则，是生活中的建造师。",
+            message: "财富与安稳源自积累，你的耐心终将筑起理想王国。",
+            icon: "fas fa-coins",
+            weights: [0.2, 0.9, 0.3, 0.4]
+        },
+        {
+            id: 2,
+            name: "💧 圣杯圣女 · 温柔之灵",
+            shortDesc: "共情力极强，善解人意。你以爱与直觉感知世界，疗愈身边每一个人。",
+            message: "爱是你最强大的魔法，记得先温柔对待自己。",
+            icon: "fas fa-heart",
+            weights: [0.2, 0.2, 0.9, 0.4]
+        },
+        {
+            id: 3,
+            name: "⚔️ 宝剑智者 · 真理之灵",
+            shortDesc: "理性锐利，追求真相。你善于分析，用智慧斩开迷雾。",
+            message: "思辨是你的利刃，但勿忘心之温度。",
+            icon: "fas fa-brain",
+            weights: [0.25, 0.7, 0.2, 0.85]
+        },
+        {
+            id: 4,
+            name: "🌙 月亮祭司 · 梦境之灵",
+            shortDesc: "敏感细腻，神秘直觉。你在潜意识与梦境中汲取力量。",
+            message: "拥抱你的敏感，那是连接星辰的桥梁。",
+            icon: "fas fa-moon",
+            weights: [0.3, 0.25, 0.7, 0.8]
+        },
+        {
+            id: 5,
+            name: "☀️ 太阳之子 · 光辉之灵",
+            shortDesc: "乐观自信，活力四射。你像阳光一样照亮世界，带来欢乐与希望。",
+            message: "你本身就是光源，无需他处寻找温暖。",
+            icon: "fas fa-sun",
+            weights: [0.9, 0.3, 0.7, 0.2]
+        },
+        {
+            id: 6,
+            name: "🌀 命运之轮 · 时运之灵",
+            shortDesc: "豁达变通，顺势而为。你相信万物轮回，总能抓住机遇。",
+            message: "生命流转，每个转角都藏有礼物。",
+            icon: "fas fa-chart-line",
+            weights: [0.5, 0.5, 0.5, 0.5]
+        },
+        {
+            id: 7,
+            name: "👁️ 隐士贤者 · 明灯之灵",
+            shortDesc: "内省深邃，追求智慧。你享受独处，在寂静中照见真理。",
+            message: "孤独是智慧的摇篮，你提灯照亮自己的路。",
+            icon: "fas fa-hiking",
+            weights: [0.2, 0.6, 0.3, 0.95]
+        }
+    ];
+
+    // 定义三个性格测试问题（维度匹配权重）
+    const QUESTIONS = [
+        {
+            text: "当你面对人生的十字路口，第一反应通常是？",
+            icon: "fa-compass",
+            options: [
+                { text: "追随内心冲动，立刻行动！", traits: [0.9, 0.1, 0.2, 0.1] },
+                { text: "仔细规划，权衡利弊", traits: [0.2, 0.85, 0.2, 0.7] },
+                { text: "倾听他人感受，寻求和谐", traits: [0.2, 0.2, 0.9, 0.3] },
+                { text: "独自冥想，寻找内在答案", traits: [0.2, 0.4, 0.3, 0.9] }
+            ]
+        },
+        {
+            text: "哪种生活状态最让你感到满足？",
+            icon: "fa-feather-alt",
+            options: [
+                { text: "充满挑战与冒险，每天不同", traits: [0.9, 0.2, 0.3, 0.2] },
+                { text: "稳定有序，拥有掌控感", traits: [0.2, 0.9, 0.3, 0.5] },
+                { text: "与爱人相伴，艺术与美", traits: [0.2, 0.2, 0.9, 0.3] },
+                { text: "精神探索，独处思考", traits: [0.2, 0.3, 0.3, 0.95] }
+            ]
+        },
+        {
+            text: "朋友最常形容你的关键词是？",
+            icon: "fa-users",
+            options: [
+                { text: "勇敢、热情、感染力强", traits: [0.9, 0.2, 0.5, 0.2] },
+                { text: "可靠、务实、稳重", traits: [0.2, 0.9, 0.3, 0.4] },
+                { text: "温柔、体贴、善解人意", traits: [0.2, 0.2, 0.95, 0.3] },
+                { text: "敏锐、智慧、神秘", traits: [0.2, 0.5, 0.3, 0.9] }
+            ]
+        }
+    ];
+
+    // 存储用户选择的每个问题的选项索引 (0-3)
+    let userSelections = [null, null, null];
+    let currentIndex = 0;  // 0,1,2
+
+    // DOM 元素
+    const quizPanel = document.getElementById('quizPanel');
+    const resultPanel = document.getElementById('resultPanel');
+    const questionsContainer = document.getElementById('questionsContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const stepDots = document.querySelectorAll('.step-dot');
+
+    // 渲染当前问题
+    function renderCurrentQuestion() {
+        const qData = QUESTIONS[currentIndex];
+        const selectedIdx = userSelections[currentIndex];
+        
+        let optionsHtml = '';
+        qData.options.forEach((opt, idx) => {
+            const isSelected = (selectedIdx === idx);
+            const selectedClass = isSelected ? 'selected' : '';
+            optionsHtml += `
+                <div class="option-item ${selectedClass}" data-opt-index="${idx}">
+                    <div class="option-marker">${String.fromCharCode(65+idx)}</div>
+                    <div class="option-text">${opt.text}</div>
+                </div>
+            `;
+        });
+        
+        const html = `
+            <div class="question-slide">
+                <div class="question-title">
+                    <i class="fas ${qData.icon}"></i> 
+                    <span>${currentIndex + 1}. ${qData.text}</span>
+                </div>
+                <div class="options-list" id="optionsList">
+                    ${optionsHtml}
+                </div>
+            </div>
+        `;
+        questionsContainer.innerHTML = html;
+        
+        // 绑定选项点击事件
+        document.querySelectorAll('.option-item').forEach(optDiv => {
+            optDiv.addEventListener('click', (e) => {
+                const idx = parseInt(optDiv.dataset.optIndex);
+                // 更新选择
+                userSelections[currentIndex] = idx;
+                // 刷新当前问题的高亮
+                renderCurrentQuestion();
+                // 更新下一步按钮状态
+                updateNavButtons();
+                // 更新进度点状态
+                updateProgressDots();
+            });
+        });
+        
+        updateNavButtons();
+        updateProgressDots();
+    }
+    
+    // 更新上一页下一页按钮状态
+    function updateNavButtons() {
+        // 上一页按钮
+        prevBtn.disabled = (currentIndex === 0);
+        // 下一页按钮文字变化
+        if (currentIndex === 2) {
+            nextBtn.innerHTML = '✨ 揭示牌灵 ✨ <i class="fas fa-eye"></i>';
+        } else {
+            nextBtn.innerHTML = '下一题 <i class="fas fa-chevron-right"></i>';
+        }
+        
+        // 动态控制是否可以进入下一步（当前问题必须已选）
+        const isCurrentSelected = (userSelections[currentIndex] !== null);
+        // 对于最后一题，不需要强制禁用按钮但会给出提示，但是最好允许点击并验证
+        if (currentIndex === 2 && !isCurrentSelected) {
+            // 未选择最后一题时仍可点击但会alert
+        }
+    }
+    
+    function updateProgressDots() {
+        for (let i = 0; i < stepDots.length; i++) {
+            stepDots[i].classList.remove('active', 'completed');
+            if (i === currentIndex) {
+                stepDots[i].classList.add('active');
+            } else if (userSelections[i] !== null) {
+                stepDots[i].classList.add('completed');
+            }
+        }
+    }
+    
+    // 处理下一步
+    function goNext() {
+        // 验证当前问题是否已选择
+        if (userSelections[currentIndex] === null) {
+            alert("请先选择你的答案，让牌灵听见你的心声 ✨");
+            return;
+        }
+        
+        if (currentIndex < 2) {
+            currentIndex++;
+            renderCurrentQuestion();
+        } else {
+            // 已经是最后一个问题，执行占卜结果
+            calculateAndShowResult();
+        }
+    }
+    
+    function goPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderCurrentQuestion();
+        }
+    }
+    
+    // 核心匹配算法：根据用户选项 traits 累加权重，计算与牌灵库的余弦相似度或加权得分
+    function calculateAndShowResult() {
+        // 初始化累加的性格向量 [勇气/行动, 理性/秩序, 感性/共情, 智慧/内省]
+        let userVector = [0, 0, 0, 0];
+        
+        // 遍历每个问题的选择，累加对应的traits
+        for (let i = 0; i < userSelections.length; i++) {
+            const optIdx = userSelections[i];
+            if (optIdx !== null) {
+                const traits = QUESTIONS[i].options[optIdx].traits;
+                for (let j = 0; j < 4; j++) {
+                    userVector[j] += traits[j];
+                }
+            }
+        }
+        
+        // 归一化（可选，但为了比较不做严格归一，保持总和有意义）
+        // 计算每个牌灵的匹配分数（点积相似度）
+        let bestSpirit = null;
+        let highestScore = -1;
+        
+        for (const spirit of SPIRITS_LIB) {
+            let score = 0;
+            for (let i = 0; i < 4; i++) {
+                score += userVector[i] * spirit.weights[i];
+            }
+            // 增加轻微个性偏好，让结果更生动
+            if (userSelections[0] === 0 && spirit.id === 5) score += 0.5;  // 冲动配太阳
+            if (userSelections[1] === 3 && spirit.id === 7) score += 0.6;  // 精神探索配隐士
+            if (userSelections[2] === 2 && spirit.id === 2) score += 0.5;  // 温柔配圣杯
+            
+            if (score > highestScore) {
+                highestScore = score;
+                bestSpirit = spirit;
+            }
+        }
+        
+        // 保底
+        if (!bestSpirit) bestSpirit = SPIRITS_LIB[6];
+        
+        // 显示结果
+        displaySpiritResult(bestSpirit);
+    }
+    
+    function displaySpiritResult(spirit) {
+        const cardDiv = document.getElementById('spiritResultCard');
+        cardDiv.innerHTML = `
+            <div class="spirit-icon"><i class="${spirit.icon}"></i></div>
+            <div class="spirit-name">${spirit.name}</div>
+            <div class="spirit-desc">${spirit.shortDesc}</div>
+            <div class="spirit-message"><i class="fas fa-quote-left"></i> ${spirit.message} <i class="fas fa-quote-right"></i></div>
+        `;
+        // 切换面板
+        quizPanel.classList.add('hidden');
+        resultPanel.classList.remove('hidden');
+        
+        // 添加一点滚动效果
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // 重置所有
+    function resetTest() {
+        userSelections = [null, null, null];
+        currentIndex = 0;
+        quizPanel.classList.remove('hidden');
+        resultPanel.classList.add('hidden');
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // 事件绑定
+    prevBtn.addEventListener('click', goPrev);
+    nextBtn.addEventListener('click', goNext);
+    restartBtn.addEventListener('click', resetTest);
+    
+    // 初始化渲染
+    renderCurrentQuestion();
+</script>
+</body>
+</html>
